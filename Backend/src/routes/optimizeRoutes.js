@@ -5,13 +5,15 @@ import {
   enhanceKeywords,
   analyzeContent,
 } from '../controllers/optimizeController.js'
-import { protect } from '../middleware/authMiddleware.js'
+import { protect, allowRoles } from '../middleware/authMiddleware.js'
+
+const canCreate = allowRoles('admin', 'creator')
 
 const router = express.Router()
 
-router.post('/caption', protect, optimizeCaption)
-router.post('/hashtags', protect, optimizeHashtags)
-router.post('/keywords', protect, enhanceKeywords)
-router.post('/analyze', protect, analyzeContent)
+router.post('/caption', protect, canCreate, optimizeCaption)
+router.post('/hashtags', protect, canCreate, optimizeHashtags)
+router.post('/keywords', protect, canCreate, enhanceKeywords)
+router.post('/analyze', protect, canCreate, analyzeContent)
 
 export default router

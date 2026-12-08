@@ -1,31 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 :root {
-  /* Backgrounds */
-  --bg-primary:     #0F0F0F;
-  --bg-secondary:   #141414;
-  --bg-card:        #1A1A1A;
-  --bg-input:       #222222;
-  --bg-hover:       #2A2A2A;
+  /* Theme from mockups */
+  --bg-primary:     #0A0A1A;
+  --bg-secondary:   #1A1A2E;
+  --bg-card:        #16213E;
+  --bg-input:       #0A0A1A;
+  --bg-hover:       #0F3460;
 
-  /* Text */
   --text-primary:   #FFFFFF;
-  --text-secondary: #888888;
-  --text-muted:     #555555;
+  --text-secondary: #94A3B8;
+  --text-muted:     #64748B;
 
-  /* Borders */
-  --border:         #2A2A2A;
-  --border-light:   #333333;
+  --border:         #1E2D4A;
+  --border-light:   #2A4A6A;
 
-  /* Buttons */
-  --btn-bg:         #FFFFFF;
-  --btn-text:       #000000;
-  --btn-hover:      #E0E0E0;
+  --accent:         #E94560;
+  --accent-hover:   #D63A54;
+  --accent-soft:    rgba(233, 69, 96, 0.15);
 
-  /* Status colors */
-  --success:        #4CAF50;
-  --error:          #F44336;
-  --warning:        #FFA500;
-  --info:           #2196F3;
+  --btn-bg:         var(--accent);
+  --btn-text:       #FFFFFF;
+  --btn-hover:      var(--accent-hover);
+
+  --success:        #4ADE80;
+  --success-bg:     rgba(74, 222, 128, 0.12);
+  --error:          #F87171;
+  --error-bg:       rgba(248, 113, 113, 0.12);
+  --warning:        #FBBF24;
+  --info:           #0EA5E9;
 }
 
 /* Base styles */
@@ -38,7 +41,7 @@
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', Arial, sans-serif;
   font-size: 14px;
 }
 
@@ -66,12 +69,16 @@ body {
   background: var(--btn-bg);
   color: var(--btn-text);
   border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
+}
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 .btn-primary:hover {
   background: var(--btn-hover);
@@ -94,16 +101,16 @@ body {
 .input-field {
   width: 100%;
   background: var(--bg-input);
-  border: 0.5px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
   color: var(--text-primary);
   outline: none;
   transition: border-color 0.2s;
 }
 .input-field:focus {
-  border-color: #FFFFFF;
+  border-color: var(--accent);
 }
 .input-field::placeholder {
   color: var(--text-muted);
@@ -130,8 +137,8 @@ body {
   color: var(--text-primary);
 }
 .nav-item.active {
-  background: var(--bg-hover);
-  color: var(--text-primary);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .badge {
@@ -140,7 +147,24 @@ body {
   border-radius: 20px;
   font-weight: 500;
 }
-.badge-success { background: #1a2e1a; color: #4CAF50; }
-.badge-error   { background: #2e1a1a; color: #F44336; }
-.badge-warning { background: #2e2418; color: #FFA500; }
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-error   { background: var(--error-bg); color: var(--error); }
+.badge-warning { background: rgba(251, 191, 36, 0.12); color: var(--warning); }
 .badge-neutral { background: var(--bg-hover); color: var(--text-secondary); }
+.label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.link {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+/* Lets <Link> elements use the button styles */
+a.btn-primary,
+a.btn-outline {
+  display: inline-block;
+}

@@ -7,19 +7,19 @@ const posts = [
 
 const statusStyle = (status) => {
   if (status === 'Scheduled') return { background: '#1a1a2e', color: '#7f77dd' }
-  if (status === 'Published') return { background: '#1a2e1a', color: '#4CAF50' }
-  if (status === 'Draft') return { background: '#2A2A2A', color: '#888' }
+  if (status === 'Published') return { background: 'var(--success-bg)', color: 'var(--success)' }
+  if (status === 'Draft') return { background: 'var(--border)', color: 'var(--text-secondary)' }
 }
 
 const UpcomingPosts = () => {
   return (
     <div style={{
-      background: '#1A1A1A',
-      border: '0.5px solid #2A2A2A',
+      background: 'var(--bg-card)',
+      border: '0.5px solid var(--border)',
       borderRadius: '10px',
       padding: '16px',
     }}>
-      <div style={{ fontSize: '13px', fontWeight: '500', color: '#FFFFFF', marginBottom: '12px' }}>
+      <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', marginBottom: '12px' }}>
         ◷ Upcoming posts
       </div>
       {posts.map((post, i) => (
@@ -28,22 +28,22 @@ const UpcomingPosts = () => {
           alignItems: 'center',
           gap: '10px',
           padding: '8px 0',
-          borderBottom: i !== posts.length - 1 ? '0.5px solid #2A2A2A' : 'none',
+          borderBottom: i !== posts.length - 1 ? '0.5px solid var(--border)' : 'none',
         }}>
           <div style={{
             width: '34px', height: '34px',
             borderRadius: '6px',
-            background: '#2A2A2A',
+            background: 'var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#888', fontSize: '14px', flexShrink: 0,
+            color: 'var(--text-secondary)', fontSize: '14px', flexShrink: 0,
           }}>
             ◫
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '12px', color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {post.title}
             </div>
-            <div style={{ fontSize: '11px', color: '#888' }}>
+            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
               {post.time} · {post.platform}
             </div>
           </div>

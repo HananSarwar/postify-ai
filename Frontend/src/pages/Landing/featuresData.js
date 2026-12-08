@@ -1,0 +1,63 @@
+// Content for the landing page cards and their "Learn more" pages
+export const features = [
+  {
+    slug: 'ai-content',
+    icon: '✨',
+    title: 'AI Content Generation',
+    color: 'var(--accent)',
+    short: 'Generate platform-optimized captions, hashtags & images with AI.',
+    intro: 'Writing a good post for every platform takes time. Postify AI writes it for you. You give it a topic, pick a platform and a tone, and it returns a ready-to-post caption with hashtags, written in your brand voice.',
+    points: [
+      'Captions written for the platform you choose: short and punchy for X, professional for LinkedIn, visual and emoji-friendly for Instagram.',
+      'Relevant hashtags generated with every caption.',
+      'Change the tone (formal, casual, witty, inspirational) in one click without rewriting.',
+      'Your Brand Kit (name, audience, tone) is added to every request, so posts sound like you.',
+    ],
+    steps: ['Enter a topic or product', 'Choose platform and tone', 'Click Generate', 'Edit, copy or schedule the post'],
+  },
+  {
+    slug: 'scheduling',
+    icon: '📅',
+    title: 'Smart Scheduling',
+    color: '#3B82F6',
+    short: 'AI predicts optimal posting times. Auto-publish across all platforms.',
+    intro: 'Posting at the right time matters as much as what you post. Smart Scheduling lets you plan posts on a calendar and publishes them automatically, so you never have to be online at 9 PM to hit "Post".',
+    points: [
+      'Monthly calendar with posts colour-coded by platform.',
+      'Suggested time slots based on when your audience is most active.',
+      'Posts are queued and published automatically at the chosen time.',
+      'Drag to reschedule, or edit and delete any planned post.',
+    ],
+    steps: ['Create or generate a post', 'Pick a date and time (or use a suggested slot)', 'Postify AI publishes it for you'],
+  },
+  {
+    slug: 'analytics',
+    icon: '📊',
+    title: 'Deep Analytics',
+    color: 'var(--success)',
+    short: 'Track engagement, reach, and ROI across all connected platforms.',
+    intro: 'See what works without opening four different apps. Postify AI collects likes, comments, shares and reach from every connected account and shows them in one dashboard.',
+    points: [
+      'Engagement and reach for every post, on every platform.',
+      'Charts for the last 7, 30 or 90 days.',
+      'Top-performing posts and content types at a glance.',
+      'The data is also used to predict how well a new post will perform before you publish it.',
+    ],
+    steps: ['Connect your social accounts', 'Publish posts through Postify AI', 'Watch results update on the Analytics page'],
+  },
+  {
+    slug: 'brand-consistency',
+    icon: '🎨',
+    title: 'Brand Consistency',
+    color: '#F472B6',
+    short: 'Define brand voice, colors & fonts. AI ensures every post stays on-brand.',
+    intro: 'Every brand has its own voice. The Brand Kit stores yours once, and every post Postify AI creates follows it, so your feed looks and sounds like one brand.',
+    points: [
+      'Save brand name, industry, target audience, colours, logo and tone of voice.',
+      'Brand details are sent to the AI with every generation request.',
+      'Each post gets a brand consistency check as part of its quality score.',
+      'Off-brand posts are flagged before they go live.',
+    ],
+    steps: ['Open Brand Kit', 'Fill in your brand details once', 'Generate content: it follows your brand automatically'],
+  },
+]

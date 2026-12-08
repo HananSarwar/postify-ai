@@ -15,7 +15,7 @@ const metrics = [
 
 const Dashboard = () => {
   return (
-    <div style={{ display: 'flex', background: '#0F0F0F', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', background: 'var(--bg-primary)', minHeight: '100vh' }}>
       <Sidebar />
       <div style={{ marginLeft: '200px', flex: 1 }}>
         <TopBar />

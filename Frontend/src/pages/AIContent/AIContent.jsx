@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Sidebar from '../../components/layout/Sidebar'
 import TopBar from '../../components/layout/TopBar'
-import { generateCaptionAPI } from '../../services/aiService'
+import { generateCaptionAPI, optimizeToneAPI } from '../../services/aiService'
 import { optimizeCaptionAPI, optimizeHashtagsAPI, analyzeContentAPI } from '../../services/optimizeService'
 
 const platforms = ['linkedin', 'instagram', 'facebook', 'twitter']
@@ -92,7 +92,7 @@ const AIContent = () => {
   }
 
   return (
-    <div style={{ display: 'flex', background: '#0F0F0F', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', background: 'var(--bg-primary)', minHeight: '100vh' }}>
       <Sidebar />
       <div style={{ marginLeft: '200px', flex: 1 }}>
         <TopBar title="AI Content Generator" />
@@ -102,21 +102,21 @@ const AIContent = () => {
 
             {/* LEFT — Input Panel */}
             <div style={{
-              background: '#1A1A1A',
-              border: '0.5px solid #2A2A2A',
+              background: 'var(--bg-card)',
+              border: '0.5px solid var(--border)',
               borderRadius: '10px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: '#FFFFFF' }}>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>
                 ✦ Content Settings
               </div>
 
               {/* Topic */}
               <div>
-                <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Topic / Product</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Topic / Product</div>
                 <input
                   name="topic"
                   value={form.topic}
@@ -124,12 +124,12 @@ const AIContent = () => {
                   placeholder="e.g. Summer sale — 40% off clothing"
                   style={{
                     width: '100%',
-                    background: '#222',
-                    border: '0.5px solid #2A2A2A',
+                    background: 'var(--bg-input)',
+                    border: '0.5px solid var(--border)',
                     borderRadius: '8px',
                     padding: '10px 14px',
                     fontSize: '13px',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     outline: 'none',
                   }}
                 />
@@ -137,7 +137,7 @@ const AIContent = () => {
 
               {/* Platform */}
               <div>
-                <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Platform</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Platform</div>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   {platforms.map(p => (
                     <button
@@ -149,9 +149,9 @@ const AIContent = () => {
                         fontSize: '12px',
                         cursor: 'pointer',
                         border: '0.5px solid',
-                        borderColor: form.platform === p ? '#FFFFFF' : '#2A2A2A',
-                        background: form.platform === p ? '#FFFFFF' : '#222',
-                        color: form.platform === p ? '#000000' : '#888',
+                        borderColor: form.platform === p ? 'var(--text-primary)' : 'var(--border)',
+                        background: form.platform === p ? 'var(--accent)' : 'var(--bg-input)',
+                        color: form.platform === p ? 'var(--text-primary)' : 'var(--text-secondary)',
                         textTransform: 'capitalize',
                       }}>
                       {p}
@@ -162,7 +162,7 @@ const AIContent = () => {
 
               {/* Tone */}
               <div>
-                <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Tone of Voice</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Tone of Voice</div>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   {tones.map(t => (
                     <button
@@ -174,9 +174,9 @@ const AIContent = () => {
                         fontSize: '12px',
                         cursor: 'pointer',
                         border: '0.5px solid',
-                        borderColor: form.tone === t ? '#FFFFFF' : '#2A2A2A',
-                        background: form.tone === t ? '#FFFFFF' : '#222',
-                        color: form.tone === t ? '#000000' : '#888',
+                        borderColor: form.tone === t ? 'var(--text-primary)' : 'var(--border)',
+                        background: form.tone === t ? 'var(--accent)' : 'var(--bg-input)',
+                        color: form.tone === t ? 'var(--text-primary)' : 'var(--text-secondary)',
                         textTransform: 'capitalize',
                       }}>
                       {t}
@@ -187,19 +187,19 @@ const AIContent = () => {
 
               {/* Language */}
               <div>
-                <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Language</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Language</div>
                 <select
                   name="language"
                   value={form.language}
                   onChange={handleChange}
                   style={{
                     width: '100%',
-                    background: '#222',
-                    border: '0.5px solid #2A2A2A',
+                    background: 'var(--bg-input)',
+                    border: '0.5px solid var(--border)',
                     borderRadius: '8px',
                     padding: '10px 14px',
                     fontSize: '13px',
-                    color: '#FFFFFF',
+                    color: 'var(--text-primary)',
                     outline: 'none',
                   }}>
                   {languages.map(l => (
@@ -211,12 +211,12 @@ const AIContent = () => {
               {/* Error */}
               {error && (
                 <div style={{
-                  background: '#2e1a1a',
-                  color: '#F44336',
+                  background: 'var(--error-bg)',
+                  color: 'var(--error)',
                   padding: '8px 12px',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  border: '0.5px solid #F44336',
+                  border: '0.5px solid var(--error)',
                 }}>
                   {error}
                 </div>
@@ -227,8 +227,8 @@ const AIContent = () => {
                 onClick={handleGenerate}
                 disabled={loading}
                 style={{
-                  background: loading ? '#333' : '#FFFFFF',
-                  color: loading ? '#888' : '#000000',
+                  background: loading ? 'var(--border-light)' : 'var(--accent)',
+                  color: loading ? 'var(--text-secondary)' : 'var(--text-primary)',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '12px',
@@ -243,15 +243,15 @@ const AIContent = () => {
 
             {/* RIGHT — Output Panel */}
             <div style={{
-              background: '#1A1A1A',
-              border: '0.5px solid #2A2A2A',
+              background: 'var(--bg-card)',
+              border: '0.5px solid var(--border)',
               borderRadius: '10px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: '#FFFFFF' }}>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>
                 ◫ Generated Content
               </div>
 
@@ -261,7 +261,7 @@ const AIContent = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#555',
+                  color: 'var(--text-muted)',
                   fontSize: '13px',
                   textAlign: 'center',
                   padding: '40px',
@@ -276,7 +276,7 @@ const AIContent = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#888',
+                  color: 'var(--text-secondary)',
                   fontSize: '13px',
                 }}>
                   ⏳ AI is generating your content...
@@ -287,14 +287,14 @@ const AIContent = () => {
                 <>
                   {/* Caption */}
                   <div>
-                    <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Caption</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Caption</div>
                     <div style={{
-                      background: '#222',
-                      border: '0.5px solid #2A2A2A',
+                      background: 'var(--bg-input)',
+                      border: '0.5px solid var(--border)',
                       borderRadius: '8px',
                       padding: '12px',
                       fontSize: '13px',
-                      color: '#FFFFFF',
+                      color: 'var(--text-primary)',
                       lineHeight: '1.6',
                       whiteSpace: 'pre-wrap',
                     }}>
@@ -304,12 +304,12 @@ const AIContent = () => {
 
                   {/* Hashtags */}
                   <div>
-                    <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Hashtags</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Hashtags</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {result.hashtags.map((tag, i) => (
                         <span key={i} style={{
-                          background: '#2A2A2A',
-                          color: '#FFFFFF',
+                          background: 'var(--border)',
+                          color: 'var(--text-primary)',
                           padding: '3px 10px',
                           borderRadius: '20px',
                           fontSize: '11px',
@@ -322,10 +322,10 @@ const AIContent = () => {
 
                   {/* Engagement Score */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ fontSize: '12px', color: '#888' }}>Engagement Score</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Engagement Score</div>
                     <div style={{
-                      background: '#1a2e1a',
-                      color: '#4CAF50',
+                      background: 'var(--success-bg)',
+                      color: 'var(--success)',
                       padding: '3px 10px',
                       borderRadius: '20px',
                       fontSize: '12px',
@@ -337,7 +337,7 @@ const AIContent = () => {
 
                   {/* Tone Optimize */}
                   <div>
-                    <div style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>Optimize Tone</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>Optimize Tone</div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       {tones.map(t => (
                         <button
@@ -349,9 +349,9 @@ const AIContent = () => {
                             borderRadius: '20px',
                             fontSize: '11px',
                             cursor: 'pointer',
-                            border: '0.5px solid #2A2A2A',
-                            background: '#222',
-                            color: '#888',
+                            border: '0.5px solid var(--border)',
+                            background: 'var(--bg-input)',
+                            color: 'var(--text-secondary)',
                             textTransform: 'capitalize',
                           }}>
                           {t}
@@ -363,12 +363,12 @@ const AIContent = () => {
                   {/* Analysis Section */}
                   {analysis && (
                     <div style={{
-                      background: '#222',
-                      border: '0.5px solid #2A2A2A',
+                      background: 'var(--bg-input)',
+                      border: '0.5px solid var(--border)',
                       borderRadius: '8px',
                       padding: '12px',
                     }}>
-                      <div style={{ fontSize: '12px', color: '#888', marginBottom: '10px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
                         ◈ Content Analysis
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
@@ -379,13 +379,13 @@ const AIContent = () => {
                           { label: 'Platform Fit', value: `${analysis.platformScore}/100` },
                         ].map((item) => (
                           <div key={item.label} style={{
-                            background: '#1A1A1A',
+                            background: 'var(--bg-card)',
                             borderRadius: '6px',
                             padding: '8px',
                             textAlign: 'center',
                           }}>
-                            <div style={{ fontSize: '10px', color: '#888' }}>{item.label}</div>
-                            <div style={{ fontSize: '13px', color: '#FFFFFF', fontWeight: '500', textTransform: 'capitalize' }}>
+                            <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{item.label}</div>
+                            <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: '500', textTransform: 'capitalize' }}>
                               {item.value}
                             </div>
                           </div>
@@ -393,9 +393,9 @@ const AIContent = () => {
                       </div>
                       {analysis.suggestions && (
                         <div>
-                          <div style={{ fontSize: '11px', color: '#888', marginBottom: '4px' }}>Suggestions:</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Suggestions:</div>
                           {analysis.suggestions.map((s, i) => (
-                            <div key={i} style={{ fontSize: '11px', color: '#4CAF50', marginBottom: '2px' }}>
+                            <div key={i} style={{ fontSize: '11px', color: 'var(--success)', marginBottom: '2px' }}>
                               → {s}
                             </div>
                           ))}
@@ -410,9 +410,9 @@ const AIContent = () => {
                       onClick={handleCopy}
                       style={{
                         flex: 1,
-                        background: '#222',
-                        border: '0.5px solid #2A2A2A',
-                        color: copied ? '#4CAF50' : '#888',
+                        background: 'var(--bg-input)',
+                        border: '0.5px solid var(--border)',
+                        color: copied ? 'var(--success)' : 'var(--text-secondary)',
                         borderRadius: '8px',
                         padding: '9px',
                         fontSize: '12px',
@@ -425,9 +425,9 @@ const AIContent = () => {
                       disabled={optimizing}
                       style={{
                         flex: 1,
-                        background: '#222',
-                        border: '0.5px solid #2A2A2A',
-                        color: optimizing ? '#555' : '#FFFFFF',
+                        background: 'var(--bg-input)',
+                        border: '0.5px solid var(--border)',
+                        color: optimizing ? 'var(--text-muted)' : 'var(--text-primary)',
                         borderRadius: '8px',
                         padding: '9px',
                         fontSize: '12px',
@@ -439,9 +439,9 @@ const AIContent = () => {
                       onClick={handleGenerate}
                       style={{
                         flex: 1,
-                        background: '#222',
-                        border: '0.5px solid #2A2A2A',
-                        color: '#888',
+                        background: 'var(--bg-input)',
+                        border: '0.5px solid var(--border)',
+                        color: 'var(--text-secondary)',
                         borderRadius: '8px',
                         padding: '9px',
                         fontSize: '12px',
@@ -452,9 +452,9 @@ const AIContent = () => {
                     <button
                       style={{
                         flex: 1,
-                        background: '#FFFFFF',
+                        background: 'var(--accent)',
                         border: 'none',
-                        color: '#000000',
+                        color: 'var(--text-primary)',
                         borderRadius: '8px',
                         padding: '9px',
                         fontSize: '12px',

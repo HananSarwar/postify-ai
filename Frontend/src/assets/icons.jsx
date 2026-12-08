@@ -40,9 +40,9 @@ export const FacebookIcon = ({ size = 20 }) => (
 
 export const PostifyLogo = ({ size = 32 }) => (
   <svg width={size} height={size} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="22" fill="#FFFFFF"/>
-    <rect x="28" y="25" width="12" height="50" rx="6" fill="#0F0F0F"/>
-    <path d="M40 25 Q75 25 75 42.5 Q75 60 40 60" fill="none" stroke="#0F0F0F" strokeWidth="12" strokeLinecap="round"/>
+    <circle cx="50" cy="50" r="50" style={{ fill: 'var(--accent)' }}/>
+    <rect x="34" y="25" width="12" height="50" rx="6" fill="white"/>
+    <path d="M46 25 Q75 25 75 42.5 Q75 60 46 60" fill="none" stroke="white" strokeWidth="12" strokeLinecap="round"/>
   </svg>
 )
 
@@ -60,24 +60,24 @@ export const PLATFORMS = {
     name: 'Twitter / X',
     description: 'Microblogging platform',
     color: '#000000',
-    bg: '#2A2A2A',
+    bg: 'var(--bg-input)',
     Icon: TwitterXIcon,
-    available: false,
+    available: true,
   },
   instagram: {
     name: 'Instagram',
     description: 'Photo & video sharing',
     color: '#DD2A7B',
-    bg: '#2A2A2A',
+    bg: 'var(--bg-input)',
     Icon: InstagramIcon,
-    available: false,
+    available: true,
   },
   facebook: {
     name: 'Facebook',
-    description: 'Social media platform',
+    description: 'Pages & business profiles',
     color: '#1877F2',
-    bg: '#2A2A2A',
+    bg: 'var(--bg-input)',
     Icon: FacebookIcon,
-    available: false,
+    available: true,
   },
 }

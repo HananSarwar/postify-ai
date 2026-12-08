@@ -1,13 +1,24 @@
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { logout } from '../../redux/slices/authSlice'
+import { logoutAPI } from '../../services/authService'
 
 const TopBar = ({ title }) => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
+
+  const handleLogout = async () => {
+    await logoutAPI().catch(() => {})
+    dispatch(logout())
+    navigate('/login')
+  }
 
   return (
     <div style={{
       height: '56px',
-      background: '#141414',
-      borderBottom: '0.5px solid #2A2A2A',
+      background: 'var(--bg-secondary)',
+      borderBottom: '0.5px solid var(--border)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -18,12 +29,13 @@ const TopBar = ({ title }) => {
       right: 0,
       zIndex: 99,
     }}>
-      <div style={{ fontSize: '15px', fontWeight: '500', color: '#FFFFFF' }}>
+      <div style={{ fontSize: '15px', fontWeight: '500', color: 'var(--text-primary)' }}>
         {title || `Good morning, ${user?.name?.split(' ')[0]} 👋`}
       </div>
+      <div style={{ display: 'flex', gap: '10px' }}>
       <button style={{
-        background: '#FFFFFF',
-        color: '#000000',
+        background: 'var(--accent)',
+        color: 'var(--text-primary)',
         border: 'none',
         padding: '7px 16px',
         borderRadius: '8px',
@@ -36,6 +48,10 @@ const TopBar = ({ title }) => {
       }}>
         + New Post
       </button>
+      <button onClick={handleLogout} className="btn-outline" style={{ padding: '7px 16px', fontSize: '12px' }}>
+        Logout
+      </button>
+      </div>
     </div>
   )
 }

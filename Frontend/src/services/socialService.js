@@ -2,25 +2,14 @@ import axios from 'axios'
 
 const API = import.meta.env.VITE_API_URL + '/social'
 
-const getToken = () => localStorage.getItem('token')
+const headers = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })
 
-export const getConnectedAccounts = async () => {
-  const res = await axios.get(`${API}/accounts`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  })
-  return res.data
+export const getConnectedAccounts = async () => (await axios.get(`${API}/accounts`, { headers: headers() })).data
+
+// Ask the backend for the platform's login page, then go there
+export const connectPlatform = async (platform) => {
+  const { data } = await axios.get(`${API}/connect/${platform}`, { headers: headers() })
+  window.location.href = data.url
 }
 
-export const connectLinkedIn = () => {
-  const token = getToken()
-  console.log('API URL:', `${API}/linkedin?token=${token}`)
-  console.log('Token:', token)
-  window.location.href = `${API}/linkedin?token=${token}`
-}
-
-export const disconnectAccount = async (platform) => {
-  const res = await axios.delete(`${API}/disconnect/${platform}`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  })
-  return res.data
-}
+export const disconnectAccount = async (platform) => (await axios.delete(`${API}/disconnect/${platform}`, { headers: headers() })).data

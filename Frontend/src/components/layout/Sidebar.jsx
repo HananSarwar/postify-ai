@@ -1,6 +1,6 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
-import { logout } from '../../redux/slices/authSlice'
+import { NavLink } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import { PostifyLogo } from '../../assets/icons'
 
 const navItems = [
   { label: 'Dashboard', icon: '⊞', path: '/dashboard' },
@@ -15,18 +15,12 @@ const manageItems = [
   { label: 'Brand Kit', icon: '❖', path: '/brand-kit' },
   { label: 'Connected', icon: '⌘', path: '/connected' },
   { label: 'Trends', icon: '↗', path: '/trends' },
+  { label: 'Admin', icon: '⛨', path: '/admin', adminOnly: true },
   { label: 'Settings', icon: '⚙', path: '/settings' },
 ]
 
 const Sidebar = () => {
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
-
-  const handleLogout = () => {
-    dispatch(logout())
-    navigate('/login')
-  }
 
   const linkStyle = ({ isActive }) => ({
     display: 'flex',
@@ -34,8 +28,9 @@ const Sidebar = () => {
     gap: '10px',
     padding: '9px 12px',
     borderRadius: '8px',
-    color: isActive ? '#FFFFFF' : '#888888',
-    background: isActive ? '#2A2A2A' : 'transparent',
+    color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
+    background: isActive ? 'var(--accent-soft)' : 'transparent',
+    borderLeft: isActive ? '3px solid var(--accent)' : '3px solid transparent',
     textDecoration: 'none',
     fontSize: '13px',
     marginBottom: '2px',
@@ -45,8 +40,8 @@ const Sidebar = () => {
   return (
     <div style={{
       width: '200px',
-      background: '#141414',
-      borderRight: '0.5px solid #2A2A2A',
+      background: 'var(--bg-secondary)',
+      borderRight: '0.5px solid var(--border)',
       display: 'flex',
       flexDirection: 'column',
       height: '100vh',
@@ -56,12 +51,17 @@ const Sidebar = () => {
       zIndex: 100,
     }}>
       {/* Logo */}
-      <div style={{ padding: '20px 16px 16px', borderBottom: '0.5px solid #2A2A2A' }}>
-        <div style={{ fontSize: '16px', fontWeight: '600', color: '#FFFFFF' }}>
-          Postify AI
-        </div>
-        <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
-          Social Media Manager
+      <div style={{ padding: '20px 16px 16px', borderBottom: '0.5px solid var(--border)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <PostifyLogo size={30} />
+          <div>
+            <div style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-primary)' }}>
+              Postify AI
+            </div>
+            <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '2px' }}>
+              Social Media Manager
+            </div>
+          </div>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ const Sidebar = () => {
 
         <div style={{
           fontSize: '10px',
-          color: '#555',
+          color: 'var(--text-muted)',
           padding: '12px 10px 4px',
           textTransform: 'uppercase',
           letterSpacing: '0.8px',
@@ -84,7 +84,9 @@ const Sidebar = () => {
           Manage
         </div>
 
-        {manageItems.map((item) => (
+        {manageItems
+          .filter((item) => !item.adminOnly || user?.role === 'admin')
+          .map((item) => (
           <NavLink key={item.path} to={item.path} style={linkStyle}>
             <span style={{ fontSize: '15px' }}>{item.icon}</span>
             {item.label}
@@ -95,39 +97,30 @@ const Sidebar = () => {
       {/* User avatar */}
       <div style={{
         padding: '12px 16px',
-        borderTop: '0.5px solid #2A2A2A',
+        borderTop: '0.5px solid var(--border)',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{
             width: '30px',
             height: '30px',
             borderRadius: '50%',
-            background: '#2A2A2A',
+            background: 'var(--accent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#FFFFFF',
+            color: 'var(--text-primary)',
             fontSize: '11px',
             fontWeight: '600',
           }}>
             {user?.name?.charAt(0).toUpperCase()}
           </div>
-          <div style={{ fontSize: '12px', color: '#FFFFFF' }}>
-            {user?.name}
+          <div>
+            <div style={{ fontSize: '12px', color: 'var(--text-primary)' }}>{user?.name}</div>
+            <div style={{ fontSize: '10px', color: 'var(--accent)', textTransform: 'capitalize' }}>{user?.role}</div>
           </div>
         </div>
-        <button onClick={handleLogout} style={{
-          background: 'transparent',
-          border: 'none',
-          color: '#888',
-          cursor: 'pointer',
-          fontSize: '16px',
-        }}>
-          ⏻
-        </button>
       </div>
     </div>
   )

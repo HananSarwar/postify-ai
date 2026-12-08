@@ -2,56 +2,64 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
 import TopBar from '../../components/layout/TopBar'
-import { getConnectedAccounts, connectLinkedIn, disconnectAccount } from '../../services/socialService'
+import { getConnectedAccounts, connectPlatform, disconnectAccount } from '../../services/socialService'
 import { PLATFORMS } from '../../assets/icons.jsx'
+
+const REASONS = {
+  no_page: 'No Facebook Page found. Create a Page, then connect again.',
+  no_instagram: 'No Instagram Business account is linked to your Facebook Page. Switch Instagram to a Professional account and link it to the Page.',
+}
+
+// Public profile link for a connected account (LinkedIn's API gives no public URL)
+const profileUrl = (account) => {
+  if (account.platform === 'facebook') return `https://www.facebook.com/${account.platformUserId}`
+  if (account.platform === 'instagram') return `https://www.instagram.com/${account.name}`
+  if (account.platform === 'twitter') return `https://x.com/${account.name.replace('@', '')}`
+  return ''
+}
 
 const Connected = () => {
   const [accounts, setAccounts] = useState([])
   const [loading, setLoading] = useState(true)
-  const [msg, setMsg] = useState('')
+  const [actionMsg, setMsg] = useState('')
   const location = useLocation()
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    const platform = params.get('platform')
-    const status = params.get('status')
-    if (platform && status) {
-      setMsg(status === 'success'
-        ? `${platform} connected successfully!`
-        : `Failed to connect ${platform}. Try again.`)
-    }
-    fetchAccounts()
-  }, [])
+  // Result of a connect attempt, sent back by the backend in the URL
+  const params = new URLSearchParams(location.search)
+  const returned = PLATFORMS[params.get('platform')]?.name
+  const urlMsg = !returned ? '' : params.get('status') === 'success'
+    ? `${returned} connected successfully!`
+    : REASONS[params.get('reason')] || `Failed to connect ${returned}. Try again.`
+  const msg = actionMsg || urlMsg
 
-  const fetchAccounts = async () => {
-    try {
-      const data = await getConnectedAccounts()
-      setAccounts(data.accounts)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
-  }
+  useEffect(() => {
+    getConnectedAccounts()
+      .then((data) => setAccounts(data.accounts))
+      .catch(() => setMsg('Could not load connected accounts'))
+      .finally(() => setLoading(false))
+  }, [])
 
   const handleDisconnect = async (platform) => {
     try {
       await disconnectAccount(platform)
       setAccounts((prev) => prev.filter((a) => a.platform !== platform))
-      setMsg(`${platform} disconnected successfully!`)
+      setMsg(`${PLATFORMS[platform].name} disconnected successfully!`)
     } catch (err) {
-      console.error(err)
+      setMsg(err.response?.data?.message || 'Could not disconnect')
     }
   }
 
-  const handleConnect = (platform) => {
-    if (platform === 'linkedin') connectLinkedIn()
+  const handleConnect = async (platform) => {
+    try {
+      await connectPlatform(platform)
+    } catch (err) {
+      setMsg(err.response?.data?.message || 'Could not start connection')
+    }
   }
 
-  const isConnected = (platform) => accounts.some((a) => a.platform === platform)
 
   return (
-    <div style={{ display: 'flex', background: '#0F0F0F', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', background: 'var(--bg-primary)', minHeight: '100vh' }}>
       <Sidebar />
       <div style={{ marginLeft: '200px', flex: 1 }}>
         <TopBar title="Connected Accounts" />
@@ -60,9 +68,9 @@ const Connected = () => {
           {/* Message */}
           {msg && (
             <div style={{
-              background: msg.includes('success') ? '#1a2e1a' : '#2e1a1a',
-              color: msg.includes('success') ? '#4CAF50' : '#F44336',
-              border: `0.5px solid ${msg.includes('success') ? '#4CAF50' : '#F44336'}`,
+              background: msg.includes('success') ? 'var(--success-bg)' : 'var(--error-bg)',
+              color: msg.includes('success') ? 'var(--success)' : 'var(--error)',
+              border: `0.5px solid ${msg.includes('success') ? 'var(--success)' : 'var(--error)'}`,
               borderRadius: '8px',
               padding: '10px 16px',
               fontSize: '13px',
@@ -72,20 +80,22 @@ const Connected = () => {
             </div>
           )}
 
-          <div style={{ fontSize: '13px', color: '#888', marginBottom: '20px' }}>
+          <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
             Connect your social media accounts to publish posts directly from Postify AI.
+            Facebook and Instagram connect together through your Facebook Page.
           </div>
 
           {/* Platform Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
             {Object.entries(PLATFORMS).map(([key, platform]) => {
               const { name, description, color, Icon, available } = platform
-              const connected = isConnected(key)
+              const account = accounts.find((a) => a.platform === key)
+              const connected = Boolean(account)
 
               return (
                 <div key={key} style={{
-                  background: '#1A1A1A',
-                  border: `0.5px solid ${connected ? color : '#2A2A2A'}`,
+                  background: 'var(--bg-card)',
+                  border: `0.5px solid ${connected ? color : 'var(--border)'}`,
                   borderRadius: '10px',
                   padding: '20px',
                   opacity: available ? 1 : 0.5,
@@ -97,23 +107,23 @@ const Connected = () => {
                       width: '42px', height: '42px',
                       borderRadius: '10px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: '#222',
+                      background: 'var(--bg-input)',
                     }}>
                       <Icon size={26} />
                     </div>
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#FFFFFF' }}>{name}</div>
-                      <div style={{ fontSize: '11px', color: '#888' }}>{description}</div>
+                      <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>{name}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{description}</div>
                     </div>
                   </div>
 
                   {/* Status */}
                   {loading ? (
-                    <div style={{ fontSize: '12px', color: '#888', marginBottom: '12px' }}>Checking...</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>Checking...</div>
                   ) : connected ? (
                     <div style={{
-                      background: '#1a2e1a',
-                      color: '#4CAF50',
+                      background: 'var(--success-bg)',
+                      color: 'var(--success)',
                       fontSize: '11px',
                       padding: '4px 10px',
                       borderRadius: '20px',
@@ -122,12 +132,12 @@ const Connected = () => {
                       gap: '4px',
                       marginBottom: '10px',
                     }}>
-                      ✓ Connected — {accounts.find(a => a.platform === key)?.name}
+                      ✓ Connected — {account?.name}
                     </div>
                   ) : (
                     <div style={{
-                      background: '#2A2A2A',
-                      color: '#888',
+                      background: 'var(--border)',
+                      color: 'var(--text-secondary)',
                       fontSize: '11px',
                       padding: '4px 10px',
                       borderRadius: '20px',
@@ -138,6 +148,13 @@ const Connected = () => {
                     </div>
                   )}
 
+                  {account && profileUrl(account) && (
+                    <a href={profileUrl(account)} target="_blank" rel="noreferrer"
+                      style={{ display: 'block', fontSize: '12px', color: 'var(--accent)', marginBottom: '8px' }}>
+                      View on {name} ↗
+                    </a>
+                  )}
+
                   {/* Button */}
                   {available ? (
                     connected ? (
@@ -146,8 +163,8 @@ const Connected = () => {
                         style={{
                           width: '100%',
                           background: 'transparent',
-                          border: '0.5px solid #F44336',
-                          color: '#F44336',
+                          border: '0.5px solid var(--error)',
+                          color: 'var(--error)',
                           borderRadius: '8px',
                           padding: '8px',
                           fontSize: '12px',
@@ -163,7 +180,7 @@ const Connected = () => {
                           width: '100%',
                           background: color,
                           border: 'none',
-                          color: '#FFFFFF',
+                          color: 'var(--text-primary)',
                           borderRadius: '8px',
                           padding: '8px',
                           fontSize: '12px',
@@ -177,9 +194,9 @@ const Connected = () => {
                   ) : (
                     <button disabled style={{
                       width: '100%',
-                      background: '#2A2A2A',
+                      background: 'var(--border)',
                       border: 'none',
-                      color: '#555',
+                      color: 'var(--text-muted)',
                       borderRadius: '8px',
                       padding: '8px',
                       fontSize: '12px',

@@ -13,7 +13,7 @@ const BrandKit = () => {
     targetAudience: '',
     tone: 'casual',
     colors: {
-      primary: '#FFFFFF',
+      primary: 'var(--text-primary)',
       secondary: '#000000',
       accent: '#534AB7',
     },
@@ -60,33 +60,33 @@ const BrandKit = () => {
 
   const inputStyle = {
     width: '100%',
-    background: '#222',
-    border: '0.5px solid #2A2A2A',
+    background: 'var(--bg-input)',
+    border: '0.5px solid var(--border)',
     borderRadius: '8px',
     padding: '10px 14px',
     fontSize: '13px',
-    color: '#FFFFFF',
+    color: 'var(--text-primary)',
     outline: 'none',
   }
 
   const labelStyle = {
     fontSize: '12px',
-    color: '#888',
+    color: 'var(--text-secondary)',
     marginBottom: '6px',
     display: 'block',
   }
 
   if (fetching) return (
-    <div style={{ display: 'flex', background: '#0F0F0F', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', background: 'var(--bg-primary)', minHeight: '100vh' }}>
       <Sidebar />
-      <div style={{ marginLeft: '200px', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#888' }}>
+      <div style={{ marginLeft: '200px', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
         Loading brand kit...
       </div>
     </div>
   )
 
   return (
-    <div style={{ display: 'flex', background: '#0F0F0F', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', background: 'var(--bg-primary)', minHeight: '100vh' }}>
       <Sidebar />
       <div style={{ marginLeft: '200px', flex: 1 }}>
         <TopBar title="Brand Kit" />
@@ -94,9 +94,9 @@ const BrandKit = () => {
 
           {msg && (
             <div style={{
-              background: msg.includes('success') ? '#1a2e1a' : '#2e1a1a',
-              color: msg.includes('success') ? '#4CAF50' : '#F44336',
-              border: `0.5px solid ${msg.includes('success') ? '#4CAF50' : '#F44336'}`,
+              background: msg.includes('success') ? 'var(--success-bg)' : 'var(--error-bg)',
+              color: msg.includes('success') ? 'var(--success)' : 'var(--error)',
+              border: `0.5px solid ${msg.includes('success') ? 'var(--success)' : 'var(--error)'}`,
               borderRadius: '8px',
               padding: '10px 16px',
               fontSize: '13px',
@@ -110,15 +110,15 @@ const BrandKit = () => {
 
             {/* LEFT — Brand Info */}
             <div style={{
-              background: '#1A1A1A',
-              border: '0.5px solid #2A2A2A',
+              background: 'var(--bg-card)',
+              border: '0.5px solid var(--border)',
               borderRadius: '10px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: '#FFFFFF' }}>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>
                 ❖ Brand Identity
               </div>
 
@@ -161,9 +161,9 @@ const BrandKit = () => {
                         fontSize: '12px',
                         cursor: 'pointer',
                         border: '0.5px solid',
-                        borderColor: form.tone === t ? '#FFFFFF' : '#2A2A2A',
-                        background: form.tone === t ? '#FFFFFF' : '#222',
-                        color: form.tone === t ? '#000000' : '#888',
+                        borderColor: form.tone === t ? 'var(--text-primary)' : 'var(--border)',
+                        background: form.tone === t ? 'var(--accent)' : 'var(--bg-input)',
+                        color: form.tone === t ? 'var(--text-primary)' : 'var(--text-secondary)',
                         textTransform: 'capitalize',
                       }}>
                       {t}
@@ -175,15 +175,15 @@ const BrandKit = () => {
 
             {/* RIGHT — Colors + Logo */}
             <div style={{
-              background: '#1A1A1A',
-              border: '0.5px solid #2A2A2A',
+              background: 'var(--bg-card)',
+              border: '0.5px solid var(--border)',
               borderRadius: '10px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: '#FFFFFF' }}>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>
                 ◈ Brand Colors & Logo
               </div>
 
@@ -198,17 +198,17 @@ const BrandKit = () => {
                       width: '40px',
                       height: '40px',
                       borderRadius: '8px',
-                      border: '0.5px solid #2A2A2A',
+                      border: '0.5px solid var(--border)',
                       cursor: 'pointer',
                       background: 'none',
                       padding: '2px',
                     }}
                   />
                   <div>
-                    <div style={{ fontSize: '12px', color: '#FFFFFF', textTransform: 'capitalize' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-primary)', textTransform: 'capitalize' }}>
                       {colorKey} Color
                     </div>
-                    <div style={{ fontSize: '11px', color: '#888' }}>{form.colors[colorKey]}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{form.colors[colorKey]}</div>
                   </div>
                 </div>
               ))}
@@ -261,7 +261,7 @@ const BrandKit = () => {
                       objectFit: 'contain',
                       marginTop: '8px',
                       borderRadius: '8px',
-                      border: '0.5px solid #2A2A2A',
+                      border: '0.5px solid var(--border)',
                     }}
                     onError={(e) => e.target.style.display = 'none'}
                   />
@@ -276,8 +276,8 @@ const BrandKit = () => {
             disabled={loading}
             style={{
               marginTop: '16px',
-              background: loading ? '#333' : '#FFFFFF',
-              color: loading ? '#888' : '#000000',
+              background: loading ? 'var(--border-light)' : 'var(--accent)',
+              color: loading ? 'var(--text-secondary)' : 'var(--text-primary)',
               border: 'none',
               borderRadius: '8px',
               padding: '12px 32px',

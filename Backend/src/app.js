@@ -1,4 +1,5 @@
 import express from 'express'
+import rateLimit from 'express-rate-limit'
 import cors from 'cors'
 import dotenv from 'dotenv'
 dotenv.config()
@@ -8,6 +9,7 @@ import socialRoutes from './routes/socialRoutes.js'
 import aiRoutes from './routes/aiRoutes.js'
 import brandRoutes from './routes/brandRoutes.js'
 import optimizeRoutes from './routes/optimizeRoutes.js'
+import adminRoutes from './routes/adminRoutes.js'
 
 const app = express()
 
@@ -17,12 +19,16 @@ app.use(cors({
 }))
 app.use(express.json())
 
+// SEC-5: 100 requests per minute per client on the API
+app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 100 }))
+
 // Routes
 app.use('/api/auth', authRoutes)
 app.use('/api/social', socialRoutes)
 app.use('/api/ai', aiRoutes)
 app.use('/api/brand', brandRoutes)
 app.use('/api/optimize', optimizeRoutes)
+app.use('/api/admin', adminRoutes)
 
 // Health check
 app.get('/', (req, res) => res.send('Postify AI Server is running'))
