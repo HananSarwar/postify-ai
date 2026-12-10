@@ -1,27 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 :root {
-  /* Theme from mockups */
-  --bg-primary:     #0A0A1A;
-  --bg-secondary:   #1A1A2E;
-  --bg-card:        #16213E;
-  --bg-input:       #0A0A1A;
-  --bg-hover:       #0F3460;
+  /* Dark theme (default): black + yellow */
+  --bg-primary:     #0B0B0F;
+  --bg-secondary:   #15151C;
+  --bg-card:        #1A1A22;
+  --bg-input:       #0B0B0F;
+  --bg-hover:       #26261F;
 
-  --text-primary:   #FFFFFF;
-  --text-secondary: #94A3B8;
-  --text-muted:     #64748B;
+  --text-primary:   #F9FAFB;
+  --text-secondary: #A1A1AA;
+  --text-muted:     #71717A;
 
-  --border:         #1E2D4A;
-  --border-light:   #2A4A6A;
+  --border:         #2A2A33;
+  --border-light:   #3F3F46;
 
-  --accent:         #E94560;
-  --accent-hover:   #D63A54;
-  --accent-soft:    rgba(233, 69, 96, 0.15);
+  --accent:         #FACC15;
+  --accent-hover:   #EAB308;
+  --accent-soft:    rgba(250, 204, 21, 0.15);
+  --on-accent:      #111827;
 
-  --btn-bg:         var(--accent);
-  --btn-text:       #FFFFFF;
-  --btn-hover:      var(--accent-hover);
+  --btn-bg:         #FACC15;
+  --btn-text:       #111827;
+  --btn-hover:      #EAB308;
 
   --success:        #4ADE80;
   --success-bg:     rgba(74, 222, 128, 0.12);
@@ -29,6 +30,38 @@
   --error-bg:       rgba(248, 113, 113, 0.12);
   --warning:        #FBBF24;
   --info:           #0EA5E9;
+
+  --glow: radial-gradient(circle at 10% 30%, rgba(250, 204, 21, 0.08), transparent 35%),
+          radial-gradient(circle at 85% 15%, rgba(250, 204, 21, 0.12), transparent 35%);
+}
+
+/* Light theme: white + yellow (darker yellow for text so it stays readable) */
+[data-theme='light'] {
+  --bg-primary:     #FFFFFF;
+  --bg-secondary:   #FFFBEB;
+  --bg-card:        #FFFFFF;
+  --bg-input:       #FFFFFF;
+  --bg-hover:       #FEF3C7;
+
+  --text-primary:   #111827;
+  --text-secondary: #4B5563;
+  --text-muted:     #9CA3AF;
+
+  --border:         #F3E8B6;
+  --border-light:   #E5D58A;
+
+  --accent:         #CA8A04;
+  --accent-hover:   #A16207;
+  --accent-soft:    rgba(250, 204, 21, 0.2);
+
+  --success:        #16A34A;
+  --success-bg:     rgba(22, 163, 74, 0.1);
+  --error:          #DC2626;
+  --error-bg:       rgba(220, 38, 38, 0.08);
+  --warning:        #D97706;
+
+  --glow: radial-gradient(circle at 10% 30%, rgba(250, 204, 21, 0.18), transparent 35%),
+          radial-gradient(circle at 85% 15%, rgba(250, 204, 21, 0.25), transparent 35%);
 }
 
 /* Base styles */

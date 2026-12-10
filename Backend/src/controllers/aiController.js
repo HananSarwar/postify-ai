@@ -1,124 +1,71 @@
+import mongoose from 'mongoose'
 import gemini from '../config/gemini.js'
 import Content from '../models/contentModel.js'
 import Brand from '../models/brandModel.js'
+import Brief, { PLATFORMS, TONES, GOALS } from '../models/briefModel.js'
+import { runPipeline, suggestDesign, writeScript } from '../services/generationService.js'
 
-const platformRules = {
-  linkedin: 'Professional tone, max 3000 characters, 3-5 hashtags, include a call to action.',
-  instagram: 'Engaging and visual, max 2200 characters, 10-15 hashtags, use emojis.',
-  facebook: 'Conversational, max 500 characters, 3-5 hashtags, encourage interaction.',
-  twitter: 'Concise, max 280 characters, 2-3 hashtags, punchy and direct.',
+const DURATIONS = [15, 30, 60]
+
+// Brief comes from the form; with briefId, the saved brief fills any missing fields
+const readBrief = async (req) => {
+  const { briefId } = req.body
+  if (!briefId) return req.body
+  if (!mongoose.isValidObjectId(briefId)) return null
+
+  const saved = await Brief.findOne({ _id: briefId, userId: req.user._id }).lean()
+  return saved && { ...saved, ...req.body }
 }
 
-// @route POST /api/ai/generate-caption
-export const generateCaption = async (req, res) => {
-  const { topic, platform, tone, language = 'English' } = req.body
+const briefError = (brief) => {
+  if (typeof brief.topic !== 'string' || !brief.topic.trim()) return 'topic is required'
+  if (brief.topic.length > 500) return 'topic must be 500 characters or less'
+  if (!PLATFORMS.includes(brief.platform)) return `platform must be one of: ${PLATFORMS.join(', ')}`
+  if (brief.tone && !TONES.includes(brief.tone)) return `tone must be one of: ${TONES.join(', ')}`
+  if (brief.goal && !GOALS.includes(brief.goal)) return `goal must be one of: ${GOALS.join(', ')}`
+  return null
+}
 
-  if (!topic || !platform || !tone) {
-    return res.status(400).json({ message: 'topic, platform and tone are required' })
+// Shared flow for the 3 generate routes: check brief, run AI, save, respond
+const generate = (type, run) => async (req, res) => {
+  const brief = await readBrief(req).catch(() => null)
+  if (!brief) return res.status(404).json({ message: 'Brief not found' })
+
+  const error = briefError(brief)
+  if (error) return res.status(400).json({ message: error })
+
+  if (type === 'script' && req.body.duration && !DURATIONS.includes(Number(req.body.duration))) {
+    return res.status(400).json({ message: 'duration must be 15, 30 or 60 seconds' })
   }
 
   try {
-    const brand = await Brand.findOne({ userId: req.user._id })
-    const brandContext = brand
-      ? `Brand name: ${brand.brandName}. Industry: ${brand.industry}. Target audience: ${brand.targetAudience}. Brand description: ${brand.brandDescription}.`
-      : ''
-
-    const prompt = `
-You are a professional social media content creator.
-
-Generate a ${tone} social media caption for ${platform} about:
-"${topic}"
-
-${brandContext}
-
-Platform rules:
-${platformRules[platform] || platformRules.instagram}
-
-Language: ${language}
-
-Return ONLY a valid JSON object:
-{
-  "caption": "your caption here",
-  "hashtags": ["hashtag1", "hashtag2"],
-  "engagementScore": 85
-}
-`
-
-    const response = await gemini.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: prompt,
-      config: {
-        temperature: 0.8,
-        maxOutputTokens: 1000,
-        responseMimeType: 'application/json',
-      },
-    })
-
-    const parsed = JSON.parse(response.text.trim())
+    const brand = await Brand.findOne({ userId: req.user._id }).lean()
+    const output = await run(brief, brand, Number(req.body.duration) || 30)
 
     const saved = await Content.create({
       userId: req.user._id,
-      platform,
-      topic,
-      tone,
-      caption: parsed.caption,
-      hashtags: parsed.hashtags,
-      engagementScore: parsed.engagementScore,
+      briefId: req.body.briefId || null,
+      type,
+      platform: brief.platform,
+      topic: brief.topic.trim(),
+      output,
     })
 
-    res.status(200).json({
-      message: 'Caption generated successfully',
-      content: {
-        id: saved._id,
-        caption: parsed.caption,
-        hashtags: parsed.hashtags,
-        engagementScore: parsed.engagementScore,
-      },
-    })
+    res.json({ id: saved._id, ...output })
   } catch (err) {
-    res.status(500).json({ message: 'Failed to generate caption' })
+    console.error(err.message)
+    res.status(502).json({ message: 'AI generation failed, please try again' })
   }
 }
 
-// @route POST /api/ai/generate-hashtags
-export const generateHashtags = async (req, res) => {
-  const { topic, platform, count = 10 } = req.body
+// @route POST /api/ai/generate      (FE-2, FE-3)
+export const generateCaptions = generate('caption', runPipeline)
 
-  if (!topic || !platform) {
-    return res.status(400).json({ message: 'topic and platform are required' })
-  }
+// @route POST /api/ai/design        (FE-4)
+export const generateDesign = generate('design', suggestDesign)
 
-  try {
-    const prompt = `
-Generate ${count} trending and relevant hashtags for a ${platform} post about:
-"${topic}"
-
-Return ONLY a valid JSON object:
-{
-  "hashtags": ["hashtag1", "hashtag2"]
-}
-`
-
-    const response = await gemini.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: prompt,
-      config: {
-        temperature: 0.7,
-        maxOutputTokens: 300,
-        responseMimeType: 'application/json',
-      },
-    })
-
-    const parsed = JSON.parse(response.text.trim())
-
-    res.status(200).json({
-      message: 'Hashtags generated successfully',
-      hashtags: parsed.hashtags,
-    })
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to generate hashtags' })
-  }
-}
+// @route POST /api/ai/video-script  (FE-6)
+export const generateScript = generate('script', writeScript)
 
 // @route POST /api/ai/optimize-tone
 export const optimizeTone = async (req, res) => {
@@ -158,6 +105,7 @@ Return ONLY a valid JSON object:
       changes: parsed.changes,
     })
   } catch (err) {
+    console.error(err.message)
     res.status(500).json({ message: 'Failed to optimize tone' })
   }
 }
@@ -171,6 +119,7 @@ export const getHistory = async (req, res) => {
 
     res.status(200).json({ contents })
   } catch (err) {
+    console.error(err.message)
     res.status(500).json({ message: 'Server error' })
   }
 }

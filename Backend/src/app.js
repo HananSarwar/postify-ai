@@ -10,6 +10,7 @@ import aiRoutes from './routes/aiRoutes.js'
 import brandRoutes from './routes/brandRoutes.js'
 import optimizeRoutes from './routes/optimizeRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import briefRoutes from './routes/briefRoutes.js'
 
 const app = express()
 
@@ -18,6 +19,9 @@ app.use(cors({
   credentials: true,
 }))
 app.use(express.json())
+
+// Uploaded files (brand logos) are served from Backend/uploads
+app.use('/uploads', express.static('uploads'))
 
 // SEC-5: 100 requests per minute per client on the API
 app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 100 }))
@@ -29,6 +33,7 @@ app.use('/api/ai', aiRoutes)
 app.use('/api/brand', brandRoutes)
 app.use('/api/optimize', optimizeRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/briefs', briefRoutes)
 
 // Health check
 app.get('/', (req, res) => res.send('Postify AI Server is running'))

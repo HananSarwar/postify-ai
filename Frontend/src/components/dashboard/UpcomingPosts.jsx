@@ -6,7 +6,7 @@ const posts = [
 ]
 
 const statusStyle = (status) => {
-  if (status === 'Scheduled') return { background: '#1a1a2e', color: '#7f77dd' }
+  if (status === 'Scheduled') return { background: 'var(--accent-soft)', color: 'var(--accent)' }
   if (status === 'Published') return { background: 'var(--success-bg)', color: 'var(--success)' }
   if (status === 'Draft') return { background: 'var(--border)', color: 'var(--text-secondary)' }
 }

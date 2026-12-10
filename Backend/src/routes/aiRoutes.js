@@ -1,7 +1,8 @@
 import express from 'express'
 import {
-  generateCaption,
-  generateHashtags,
+  generateCaptions,
+  generateDesign,
+  generateScript,
   optimizeTone,
   getHistory,
 } from '../controllers/aiController.js'
@@ -11,8 +12,9 @@ const canCreate = allowRoles('admin', 'creator')
 
 const router = express.Router()
 
-router.post('/generate-caption', protect, canCreate, generateCaption)
-router.post('/generate-hashtags', protect, canCreate, generateHashtags)
+router.post('/generate', protect, canCreate, generateCaptions)
+router.post('/design', protect, canCreate, generateDesign)
+router.post('/video-script', protect, canCreate, generateScript)
 router.post('/optimize-tone', protect, canCreate, optimizeTone)
 router.get('/history', protect, getHistory)
 

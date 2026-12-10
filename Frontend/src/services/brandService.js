@@ -22,3 +22,9 @@ export const updateBrandAPI = async (data) => {
   const res = await axios.put(`${API}/update`, data, { headers: headers() })
   return res.data
 }
+export const uploadLogoAPI = async (file) => {
+  const data = new FormData()
+  data.append('image', file)
+  const res = await axios.post(`${API}/logo`, data, { headers: headers() })
+  return res.data
+}

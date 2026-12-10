@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { PostifyLogo } from '../../assets/icons'
 import { features } from './featuresData'
+import ThemeToggle from '../../components/common/ThemeToggle'
 
 
 const platforms = ['LinkedIn', 'Instagram', 'Twitter / X', 'Facebook']
@@ -39,6 +40,7 @@ const Landing = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
+          <ThemeToggle />
           {token ? (
             <Link to="/dashboard" className="btn-primary" style={{ fontSize: '13px', padding: '8px 16px' }}>Dashboard</Link>
           ) : (
@@ -53,7 +55,7 @@ const Landing = () => {
       {/* Hero */}
       <section style={{
         textAlign: 'center', padding: '64px 20px 40px',
-        background: 'radial-gradient(circle at 10% 30%, rgba(233,69,96,0.10), transparent 35%), radial-gradient(circle at 85% 15%, rgba(15,52,96,0.45), transparent 35%)',
+        background: 'var(--glow)',
       }}>
         <div style={{ color: 'var(--accent)', fontSize: '13px', fontWeight: '600', marginBottom: '14px' }}>
           ▌ AI-Powered Social Media Platform

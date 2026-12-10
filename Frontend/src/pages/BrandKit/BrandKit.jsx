@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../../components/layout/Sidebar'
 import TopBar from '../../components/layout/TopBar'
-import { saveBrandAPI, getBrandAPI } from '../../services/brandService'
+import { saveBrandAPI, getBrandAPI, uploadLogoAPI } from '../../services/brandService'
 
 const tones = ['formal', 'casual', 'witty', 'inspirational']
 
@@ -13,7 +13,7 @@ const BrandKit = () => {
     targetAudience: '',
     tone: 'casual',
     colors: {
-      primary: 'var(--text-primary)',
+      primary: '#FFFFFF',
       secondary: '#000000',
       accent: '#534AB7',
     },
@@ -28,7 +28,7 @@ const BrandKit = () => {
       try {
         const data = await getBrandAPI()
         if (data.brand) setForm(data.brand)
-      } catch (err) {
+      } catch {
         // No brand yet — use defaults
       } finally {
         setFetching(false)
@@ -45,13 +45,27 @@ const BrandKit = () => {
     setForm({ ...form, colors: { ...form.colors, [colorKey]: value } })
   }
 
+  const handleLogo = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    setMsg('')
+    try {
+      const data = await uploadLogoAPI(file)
+      setForm({ ...form, logoUrl: data.logoUrl })
+      setMsg('Logo uploaded successfully!')
+    } catch (err) {
+      setMsg(err.response?.data?.message || 'Logo upload failed')
+    }
+  }
+
   const handleSave = async () => {
     setLoading(true)
     setMsg('')
     try {
       await saveBrandAPI(form)
       setMsg('Brand kit saved successfully!')
-    } catch (err) {
+    } catch {
       setMsg('Failed to save. Try again!')
     } finally {
       setLoading(false)
@@ -163,7 +177,7 @@ const BrandKit = () => {
                         border: '0.5px solid',
                         borderColor: form.tone === t ? 'var(--text-primary)' : 'var(--border)',
                         background: form.tone === t ? 'var(--accent)' : 'var(--bg-input)',
-                        color: form.tone === t ? 'var(--text-primary)' : 'var(--text-secondary)',
+                        color: form.tone === t ? 'var(--on-accent)' : 'var(--text-secondary)',
                         textTransform: 'capitalize',
                       }}>
                       {t}
@@ -241,31 +255,22 @@ const BrandKit = () => {
                 </div>
               </div>
 
-              {/* Logo URL */}
+              {/* Logo upload */}
               <div>
-                <label style={labelStyle}>Logo URL</label>
-                <input
-                  name="logoUrl"
-                  value={form.logoUrl}
-                  onChange={handleChange}
-                  placeholder="https://your-logo-url.com/logo.png"
-                  style={inputStyle}
-                />
-                {form.logoUrl && (
-                  <img
-                    src={form.logoUrl}
-                    alt="Brand logo"
-                    style={{
-                      width: '60px',
-                      height: '60px',
-                      objectFit: 'contain',
-                      marginTop: '8px',
-                      borderRadius: '8px',
-                      border: '0.5px solid var(--border)',
-                    }}
-                    onError={(e) => e.target.style.display = 'none'}
-                  />
-                )}
+                <label style={labelStyle}>Logo (JPG, PNG or WEBP, max 2 MB)</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  {form.logoUrl && (
+                    <img
+                      src={form.logoUrl}
+                      alt="Brand logo"
+                      style={{ width: '60px', height: '60px', objectFit: 'contain', borderRadius: '8px', border: '0.5px solid var(--border)' }}
+                    />
+                  )}
+                  <label className="btn-outline">
+                    {form.logoUrl ? 'Change logo' : 'Upload logo'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogo} hidden />
+                  </label>
+                </div>
               </div>
             </div>
           </div>
@@ -277,7 +282,7 @@ const BrandKit = () => {
             style={{
               marginTop: '16px',
               background: loading ? 'var(--border-light)' : 'var(--accent)',
-              color: loading ? 'var(--text-secondary)' : 'var(--text-primary)',
+              color: loading ? 'var(--text-secondary)' : 'var(--on-accent)',
               border: 'none',
               borderRadius: '8px',
               padding: '12px 32px',

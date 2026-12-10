@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '../../redux/slices/authSlice'
 import { logoutAPI } from '../../services/authService'
+import ThemeToggle from '../common/ThemeToggle'
 
 const TopBar = ({ title }) => {
   const dispatch = useDispatch()
@@ -33,9 +34,10 @@ const TopBar = ({ title }) => {
         {title || `Good morning, ${user?.name?.split(' ')[0]} 👋`}
       </div>
       <div style={{ display: 'flex', gap: '10px' }}>
+        <ThemeToggle />
       <button style={{
         background: 'var(--accent)',
-        color: 'var(--text-primary)',
+        color: 'var(--on-accent)',
         border: 'none',
         padding: '7px 16px',
         borderRadius: '8px',

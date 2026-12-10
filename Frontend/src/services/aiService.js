@@ -1,29 +1,16 @@
 import axios from 'axios'
 
-const API = import.meta.env.VITE_API_URL + '/ai'
+const API = import.meta.env.VITE_API_URL
 
-const getToken = () => localStorage.getItem('token')
+const headers = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })
 
-const headers = () => ({
-  Authorization: `Bearer ${getToken()}`,
-})
+// FE-1 briefs
+export const getBriefsAPI = async () => (await axios.get(`${API}/briefs`, { headers: headers() })).data
+export const createBriefAPI = async (data) => (await axios.post(`${API}/briefs`, data, { headers: headers() })).data
+export const updateBriefAPI = async (id, data) => (await axios.put(`${API}/briefs/${id}`, data, { headers: headers() })).data
+export const deleteBriefAPI = async (id) => (await axios.delete(`${API}/briefs/${id}`, { headers: headers() })).data
 
-export const generateCaptionAPI = async (data) => {
-  const res = await axios.post(`${API}/generate-caption`, data, { headers: headers() })
-  return res.data
-}
-
-export const generateHashtagsAPI = async (data) => {
-  const res = await axios.post(`${API}/generate-hashtags`, data, { headers: headers() })
-  return res.data
-}
-
-export const optimizeToneAPI = async (data) => {
-  const res = await axios.post(`${API}/optimize-tone`, data, { headers: headers() })
-  return res.data
-}
-
-export const getHistoryAPI = async () => {
-  const res = await axios.get(`${API}/history`, { headers: headers() })
-  return res.data
-}
+// FE-2/3 captions, FE-4 design, FE-6 video script
+export const generateCaptionsAPI = async (data) => (await axios.post(`${API}/ai/generate`, data, { headers: headers() })).data
+export const generateDesignAPI = async (data) => (await axios.post(`${API}/ai/design`, data, { headers: headers() })).data
+export const generateScriptAPI = async (data) => (await axios.post(`${API}/ai/video-script`, data, { headers: headers() })).data

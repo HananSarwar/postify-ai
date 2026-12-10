@@ -110,7 +110,7 @@ const Sidebar = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'var(--text-primary)',
+            color: 'var(--on-accent)',
             fontSize: '11px',
             fontWeight: '600',
           }}>

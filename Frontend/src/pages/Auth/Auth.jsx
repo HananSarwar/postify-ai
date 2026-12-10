@@ -13,7 +13,7 @@ const Auth = ({ mode = 'login' }) => {
   const { loading, error, token } = useSelector((state) => state.auth)
 
   const isLogin = mode === 'login'
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
   const [showPassword, setShowPassword] = useState(false)
 
   // Already logged in: no need to see login/register again
@@ -42,6 +42,10 @@ const Auth = ({ mode = 'login' }) => {
       dispatch(loginFail('Password must be at least 8 characters'))
       return
     }
+    if (!isLogin && form.password !== form.confirmPassword) {
+      dispatch(loginFail('Passwords do not match'))
+      return
+    }
     finishLogin(() => (isLogin ? loginAPI(form) : signupAPI(form)))
   }
 
@@ -54,7 +58,7 @@ const Auth = ({ mode = 'login' }) => {
     fontWeight: active ? '600' : '400',
     cursor: 'pointer',
     background: active ? 'var(--accent)' : 'transparent',
-    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+    color: active ? 'var(--on-accent)' : 'var(--text-secondary)',
   })
 
   return (
@@ -104,6 +108,21 @@ const Auth = ({ mode = 'login' }) => {
             </button>
           </div>
         </div>
+
+        {!isLogin && (
+          <div>
+            <label className="label">Confirm password</label>
+            <input
+              className="input-field"
+              type={showPassword ? 'text' : 'password'}
+              name="confirmPassword"
+              placeholder="Type the password again"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              required
+            />
+          </div>
+        )}
 
         {isLogin && (
           <div style={{ textAlign: 'right' }}>

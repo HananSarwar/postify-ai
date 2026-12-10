@@ -5,7 +5,7 @@ import { PostifyLogo } from '../../assets/icons'
 const AuthCard = ({ title, subtitle, children }) => (
   <div style={{
     minHeight: '100vh',
-    background: 'radial-gradient(circle at 15% 20%, rgba(233,69,96,0.08), transparent 40%), radial-gradient(circle at 85% 80%, rgba(15,52,96,0.35), transparent 45%), var(--bg-primary)',
+    background: 'var(--glow), var(--bg-primary)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
