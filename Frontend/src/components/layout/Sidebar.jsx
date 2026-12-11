@@ -5,6 +5,7 @@ import { PostifyLogo } from '../../assets/icons'
 const navItems = [
   { label: 'Dashboard', icon: '⊞', path: '/dashboard' },
   { label: 'AI Content', icon: '✦', path: '/ai-content' },
+  { label: 'AI Router', icon: '⇄', path: '/ai-router', adminOnly: true },
   { label: 'Design Editor', icon: '◈', path: '/design-editor' },
   { label: 'Schedule', icon: '◷', path: '/schedule' },
   { label: 'Analytics', icon: '◫', path: '/analytics' },
@@ -21,6 +22,8 @@ const manageItems = [
 
 const Sidebar = () => {
   const { user } = useSelector((state) => state.auth)
+  // admin-only links are hidden from other roles
+  const visible = (item) => !item.adminOnly || user?.role === 'admin'
 
   const linkStyle = ({ isActive }) => ({
     display: 'flex',
@@ -67,7 +70,7 @@ const Sidebar = () => {
 
       {/* Nav items */}
       <div style={{ padding: '12px 8px', flex: 1, overflowY: 'auto' }}>
-        {navItems.map((item) => (
+        {navItems.filter(visible).map((item) => (
           <NavLink key={item.path} to={item.path} style={linkStyle}>
             <span style={{ fontSize: '15px' }}>{item.icon}</span>
             {item.label}
@@ -85,7 +88,7 @@ const Sidebar = () => {
         </div>
 
         {manageItems
-          .filter((item) => !item.adminOnly || user?.role === 'admin')
+          .filter(visible)
           .map((item) => (
           <NavLink key={item.path} to={item.path} style={linkStyle}>
             <span style={{ fontSize: '15px' }}>{item.icon}</span>

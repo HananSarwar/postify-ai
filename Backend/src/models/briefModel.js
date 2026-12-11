@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
+import { PLATFORMS } from '../config/platformRules.js'
 
-export const PLATFORMS = ['linkedin', 'instagram', 'facebook', 'twitter']
+export { PLATFORMS }
+
 export const TONES = ['formal', 'casual', 'witty', 'inspirational']
 export const GOALS = ['awareness', 'engagement', 'sales', 'traffic']
 

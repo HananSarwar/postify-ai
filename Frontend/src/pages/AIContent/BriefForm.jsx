@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import Chips from './Chips'
-import emptyBrief from './emptyBrief'
+import emptyBrief, { platforms } from './emptyBrief'
 import { getBriefsAPI, createBriefAPI, updateBriefAPI, deleteBriefAPI } from '../../services/aiService'
 
-const platforms = ['instagram', 'facebook', 'linkedin', 'twitter']
 const tones = ['casual', 'formal', 'witty', 'inspirational']
 const goals = ['engagement', 'awareness', 'sales', 'traffic']
 const languages = ['English', 'Urdu', 'Roman Urdu', 'Arabic']

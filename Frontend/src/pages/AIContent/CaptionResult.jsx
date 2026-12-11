@@ -1,32 +1,18 @@
 import { useState } from 'react'
 import Chips from './Chips'
-
-const box = {
-  background: 'var(--bg-input)',
-  border: '0.5px solid var(--border)',
-  borderRadius: '8px',
-  padding: '12px',
-  fontSize: '13px',
-  color: 'var(--text-primary)',
-  lineHeight: '1.6',
-  whiteSpace: 'pre-wrap',
-}
+import CopyButton from './CopyButton'
+import OptimizeCaption from './OptimizeCaption'
+import { box } from './styles'
 
 // FE-2 + FE-3: pipeline stages, 3 caption variants and ranked hashtags
 const CaptionResult = ({ result }) => {
   const [version, setVersion] = useState('V1')
   const [showStages, setShowStages] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const variant = result.variants[Number(version[1]) - 1]
   const topTags = result.hashtags.slice(0, result.recommendedHashtags)
 
-  const copy = () => {
-    const tags = topTags.map((h) => `#${h.tag}`).join(' ')
-    navigator.clipboard.writeText(`${variant.caption}\n\n${tags}`)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+  const post = `${variant.caption}\n\n${topTags.map((h) => `#${h.tag}`).join(' ')}`
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -70,9 +56,9 @@ const CaptionResult = ({ result }) => {
         )}
       </div>
 
-      <button className="btn-primary" onClick={copy} style={{ fontSize: '13px' }}>
-        {copied ? '✓ Copied' : 'Copy caption + hashtags'}
-      </button>
+      <CopyButton text={post} label="Copy caption + hashtags" />
+
+      <OptimizeCaption key={version} caption={variant.caption} hashtags={result.hashtags} />
     </div>
   )
 }

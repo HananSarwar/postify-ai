@@ -1,32 +1,8 @@
-import gemini from '../config/gemini.js'
+import { PLATFORM_RULES } from '../config/platformRules.js'
+import { askAI } from './routerService.js'
 
-export const PLATFORM_RULES = {
-  linkedin: { limit: 3000, hashtags: 5, style: 'Professional, gives clear value, ends with a call to action.' },
-  instagram: { limit: 2200, hashtags: 15, style: 'Visual and friendly, short lines, emojis are fine.' },
-  facebook: { limit: 500, hashtags: 3, style: 'Conversational, invites people to comment or share.' },
-  twitter: { limit: 280, hashtags: 2, style: 'Short and punchy, one idea only.' },
-}
-
-const POST_SIZES = { instagram: '1080x1080', facebook: '1200x630', linkedin: '1200x627', twitter: '1600x900' }
 const TEMPLATES = ['quote', 'product', 'announcement', 'tips', 'event']
 const LAYOUTS = ['centered', 'text-top', 'text-bottom', 'text-left']
-
-// Sends one prompt to Gemini and returns the parsed JSON answer
-export const askJSON = async (prompt) => {
-  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is missing in .env')
-
-  const res = await gemini.models.generateContent({
-    model: 'gemini-3.5-flash',
-    contents: prompt,
-    config: { temperature: 0.8, responseMimeType: 'application/json' },
-  })
-
-  try {
-    return JSON.parse(res.text)
-  } catch {
-    throw new Error('AI returned invalid JSON')
-  }
-}
 
 // Brief + brand kit as plain text, shared by every prompt
 const briefText = (brief, brand) => {
@@ -69,27 +45,28 @@ export const cleanHashtags = (list) => {
 }
 
 // FE-2 + FE-3: outline -> 3 drafts -> polished captions with ranked hashtags
-export const runPipeline = async (brief, brand) => {
+// Every step goes through the model router (7.5); check says when an answer is good enough
+export const runPipeline = async (brief, brand, { userId } = {}) => {
   const rule = PLATFORM_RULES[brief.platform]
   const context = briefText(brief, brand)
+  const threeCaptions = (out) => Array.isArray(out.variants) && out.variants.filter(isText).length >= 3
 
-  const outline = await askJSON(`You plan social media posts.
+  const outline = await askAI({ task: 'outline', userId, check: (out) => isText(out.hook), prompt: `You plan social media posts.
 ${context}
 
 Plan one post. Return JSON:
-{"hook": "opening idea", "angle": "what makes this post interesting", "keyMessages": ["message 1", "message 2"]}`)
+{"hook": "opening idea", "angle": "what makes this post interesting", "keyMessages": ["message 1", "message 2"]}` })
 
-  const draft = await askJSON(`You write social media captions.
+  const draft = await askAI({ task: 'drafts', userId, check: threeCaptions, prompt: `You write social media captions.
 ${context}
 Plan: ${JSON.stringify(outline)}
 
 Write 3 different captions from this plan. Each one starts with a different kind of hook. Do not put hashtags inside the captions.
-Return JSON: {"variants": ["caption 1", "caption 2", "caption 3"]}`)
+Return JSON: {"variants": ["caption 1", "caption 2", "caption 3"]}` })
 
-  const drafts = (draft.variants || []).filter(isText).slice(0, 3)
-  if (drafts.length < 3) throw new Error('AI returned fewer than 3 drafts')
+  const drafts = draft.variants.filter(isText).slice(0, 3)
 
-  const final = await askJSON(`You are an editor for ${brief.platform} posts.
+  const final = await askAI({ task: 'polish', userId, check: threeCaptions, prompt: `You are an editor for ${brief.platform} posts.
 ${context}
 Platform rules: ${rule.style} Each caption must be at most ${rule.limit} characters.
 
@@ -97,10 +74,9 @@ Improve these 3 drafts, keep them different from each other, and do not add hash
 ${JSON.stringify(drafts)}
 
 Then suggest up to 30 hashtags for this post, ranked by relevance, each with a score from 1 to 100.
-Return JSON: {"variants": ["caption 1", "caption 2", "caption 3"], "hashtags": [{"tag": "example", "score": 90}]}`)
+Return JSON: {"variants": ["caption 1", "caption 2", "caption 3"], "hashtags": [{"tag": "example", "score": 90}]}` })
 
-  const polished = (final.variants || []).filter(isText)
-  const captions = (polished.length === 3 ? polished : drafts).map((text) => ({
+  const captions = final.variants.filter(isText).slice(0, 3).map((text) => ({
     caption: text.trim(),
     length: text.trim().length,
     withinLimit: text.trim().length <= rule.limit,
@@ -111,15 +87,15 @@ Return JSON: {"variants": ["caption 1", "caption 2", "caption 3"], "hashtags": [
     variants: captions,
     hashtags: cleanHashtags(final.hashtags),
     limit: rule.limit,
-    recommendedHashtags: rule.hashtags,
+    recommendedHashtags: rule.maxTags,
   }
 }
 
 // FE-4: design idea that uses the brand kit colours
-export const suggestDesign = async (brief, brand) => {
+export const suggestDesign = async (brief, brand, { userId } = {}) => {
   const colors = brand?.colors || { primary: '#FFFFFF', secondary: '#000000', accent: '#534AB7' }
 
-  const out = await askJSON(`You are a social media graphic designer.
+  const out = await askAI({ task: 'design', userId, check: (o) => isText(o.headline), prompt: `You are a social media graphic designer.
 ${briefText(brief, brand)}
 Brand colours: primary ${colors.primary}, secondary ${colors.secondary}, accent ${colors.accent}.
 
@@ -128,7 +104,7 @@ template must be one of: ${TEMPLATES.join(', ')}. layout must be one of: ${LAYOU
 Return JSON:
 {"template": "product", "layout": "centered", "headline": "max 8 words", "subtext": "one short line",
  "colors": {"background": "#RRGGBB", "text": "#RRGGBB", "accent": "#RRGGBB"},
- "font": "font name", "imageIdea": "what picture to use", "reason": "why this design fits"}`)
+ "font": "font name", "imageIdea": "what picture to use", "reason": "why this design fits"}` })
 
   return {
     template: TEMPLATES.includes(out.template) ? out.template : 'announcement',
@@ -143,7 +119,7 @@ Return JSON:
     font: isText(out.font) ? out.font : 'Inter',
     imageIdea: isText(out.imageIdea) ? out.imageIdea : '',
     reason: isText(out.reason) ? out.reason : '',
-    size: POST_SIZES[brief.platform],
+    size: PLATFORM_RULES[brief.platform].size.join('x'),
     logoUrl: brand?.logoUrl || '',
   }
 }
@@ -171,17 +147,22 @@ export const fitSeconds = (scenes, duration) => {
 }
 
 // FE-6: scene by scene script for a short video
-export const writeScript = async (brief, brand, duration) => {
-  const out = await askJSON(`You write scripts for short vertical social media videos.
+const hasScene = (scene) => isText(scene?.visual) || isText(scene?.voiceover)
+
+export const writeScript = async (brief, brand, { userId, duration = 30 } = {}) => {
+  const { video } = PLATFORM_RULES[brief.platform]
+  const check = (o) => Array.isArray(o.scenes) && o.scenes.some(hasScene)
+  const out = await askAI({ task: 'script', userId, check, prompt: `You write scripts for short social media videos.
 ${briefText(brief, brand)}
 Video length: ${duration} seconds.
+Video shape: ${video.ratio}. Platform style: ${video.style}
 
 Write a script with 3 to 8 scenes. The seconds of all scenes must add up to ${duration}.
 Return JSON:
-{"title": "video title", "scenes": [{"visual": "what we see", "voiceover": "what is said", "onScreenText": "short text on screen", "seconds": 5}], "cta": "closing call to action"}`)
+{"title": "video title", "scenes": [{"visual": "what we see", "voiceover": "what is said", "onScreenText": "short text on screen", "seconds": 5}], "cta": "closing call to action"}` })
 
-  const scenes = (Array.isArray(out.scenes) ? out.scenes : [])
-    .filter((scene) => isText(scene?.visual) || isText(scene?.voiceover))
+  const scenes = out.scenes
+    .filter(hasScene)
     .slice(0, 8)
     .map((scene) => ({
       visual: scene.visual || '',
@@ -190,11 +171,10 @@ Return JSON:
       seconds: scene.seconds,
     }))
 
-  if (scenes.length === 0) throw new Error('AI returned no scenes')
-
   return {
     title: isText(out.title) ? out.title : brief.topic,
     duration,
+    ratio: video.ratio,
     scenes: fitSeconds(scenes, duration),
     cta: isText(out.cta) ? out.cta : brief.cta || '',
   }

@@ -11,4 +11,7 @@ const emptyBrief = {
   language: 'English',
 }
 
+// Platforms in the same order everywhere on this page
+export const platforms = ['instagram', 'facebook', 'linkedin', 'twitter']
+
 export default emptyBrief

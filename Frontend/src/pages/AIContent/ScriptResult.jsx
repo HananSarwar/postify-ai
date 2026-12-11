@@ -3,7 +3,7 @@ const ScriptResult = ({ script }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{script.title}</div>
-      <span className="badge badge-neutral">{script.duration}s · {script.scenes.length} scenes</span>
+      <span className="badge badge-neutral">{script.ratio} · {script.duration}s · {script.scenes.length} scenes</span>
     </div>
 
     {script.scenes.map((scene, i) => (

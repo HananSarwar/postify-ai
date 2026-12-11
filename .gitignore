@@ -3,3 +3,6 @@ node_modules
 dist
 
 Backend/uploads
+Frontend/test-results
+Frontend/playwright-report
+Frontend/e2e/.auth

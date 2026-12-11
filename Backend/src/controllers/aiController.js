@@ -1,5 +1,4 @@
 import mongoose from 'mongoose'
-import gemini from '../config/gemini.js'
 import Content from '../models/contentModel.js'
 import Brand from '../models/brandModel.js'
 import Brief, { PLATFORMS, TONES, GOALS } from '../models/briefModel.js'
@@ -40,7 +39,7 @@ const generate = (type, run) => async (req, res) => {
 
   try {
     const brand = await Brand.findOne({ userId: req.user._id }).lean()
-    const output = await run(brief, brand, Number(req.body.duration) || 30)
+    const output = await run(brief, brand, { userId: req.user._id, duration: Number(req.body.duration) || 30 })
 
     const saved = await Content.create({
       userId: req.user._id,
@@ -66,49 +65,6 @@ export const generateDesign = generate('design', suggestDesign)
 
 // @route POST /api/ai/video-script  (FE-6)
 export const generateScript = generate('script', writeScript)
-
-// @route POST /api/ai/optimize-tone
-export const optimizeTone = async (req, res) => {
-  const { caption, targetTone, platform } = req.body
-
-  if (!caption || !targetTone || !platform) {
-    return res.status(400).json({ message: 'caption, targetTone and platform are required' })
-  }
-
-  try {
-    const prompt = `
-Rewrite this social media caption in a ${targetTone} tone for ${platform}:
-"${caption}"
-
-Return ONLY a valid JSON object:
-{
-  "optimizedCaption": "rewritten caption here",
-  "changes": "brief description of what changed"
-}
-`
-
-    const response = await gemini.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: prompt,
-      config: {
-        temperature: 0.7,
-        maxOutputTokens: 600,
-        responseMimeType: 'application/json',
-      },
-    })
-
-    const parsed = JSON.parse(response.text.trim())
-
-    res.status(200).json({
-      message: 'Tone optimized successfully',
-      optimizedCaption: parsed.optimizedCaption,
-      changes: parsed.changes,
-    })
-  } catch (err) {
-    console.error(err.message)
-    res.status(500).json({ message: 'Failed to optimize tone' })
-  }
-}
 
 // @route GET /api/ai/history
 export const getHistory = async (req, res) => {
